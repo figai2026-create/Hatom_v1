@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Entity validation for User
+    function isValidUser(data) {
+      return data.keys().hasAll(['masterKey', 'createdAt'])
+        && data.keys().size() == 2
+        && data.masterKey is string
+        && data.masterKey.size() == 64
+        && data.createdAt is string;
+    }
+
+    // Entity validation for VaultEntry
+    function isValidVaultEntry(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'username', 'secret', 'strength', 'updatedAt'])
+        && (data.keys().size() == 7 || (data.keys().size() == 8 && data.keys().hasAll(['website'])))
+        && data.id is string
+        && data.id.size() <= 128
+        && data.title is string
+        && data.title.size() <= 200
+        && data.category is string
+        && (data.category == 'login' || data.category == 'card' || data.category == 'note')
+        && data.username is string
+        && data.username.size() <= 256
+        && data.secret is string
+        && data.secret.size() <= 2048
+        && data.strength is string
+        && (data.strength == 'weak' || data.strength == 'medium' || data.strength == 'strong')
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 100
+        && (!data.keys().hasAll(['website']) || (data.website is string && data.website.size() <= 500));
+    }
+
+    // Users collection rules
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      allow delete: if false;
+
+      // Subcollection: entries
+      match /entries/{entryId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidVaultEntry(request.resource.data);
+        allow update: if isOwner(userId) && isValidVaultEntry(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User configuration and security keys.",
+      "type": "object",
+      "properties": {
+        "masterKey": {
+          "type": "string",
+          "description": "SHA-256 hashed decryption master key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the master key was set."
+        }
+      },
+      "required": ["masterKey", "createdAt"]
+    },
+    "VaultEntry": {
+      "title": "VaultEntry",
+      "description": "A single credentials or card entry saved in the vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "Name or title of the credentials."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["login", "card", "note"],
+          "description": "Type of credential category."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username, cardholder, or key name."
+        },
+        "secret": {
+          "type": "string",
+          "description": "The password, card details, or secure note."
+        },
+        "strength": {
+          "type": "string",
+          "enum": ["weak", "medium", "strong"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last modified date."
+        },
+        "website": {
+          "type": "string",
+          "description": "Associated website URL."
+        }
+      },
+      "required": ["id", "title", "category", "username", "secret", "strength", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User master key profiles."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": "VaultEntry",
+      "description": "User specific vault entries."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Hatom Vault",
+  "description": "An interactive, glassmorphic landing page and password manager interface for Hatom, featuring a master password unlock and interactive secure vaults.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
